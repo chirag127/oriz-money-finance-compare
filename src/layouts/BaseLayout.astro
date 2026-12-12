@@ -1,0 +1,26 @@
+---
+import '~/styles/global.css'
+import Base from '@chirag127/oriz-shell/BaseLayout.astro'
+import Footer from '@chirag127/oriz-shell/Footer.astro'
+import Header from '@chirag127/oriz-shell/Header.astro'
+
+interface Props {
+  title?: string
+  description?: string
+}
+const {
+  title = 'Finance Compare: India Financial Product Comparison',
+  description = 'Side-by-side data on zero-balance bank accounts and private banks in India: interest rates, charges and infrastructure.',
+} = Astro.props
+const nav = [
+  { label: 'Zero-balance accounts', href: '/#banks' },
+  { label: 'Private banks', href: '/#private-banks' },
+  { label: 'Roadmap', href: '/#roadmap' },
+]
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Oriz Finance Compare', url: 'https://finance-compare.oriz.in/', description }]
+---
+<Base title={title} description={description} siteName="Oriz Finance Compare" siteUrl="https://finance-compare.oriz.in" jsonLd={jsonLd}>
+  <Header slot="header" name="Oriz Finance Compare" homeHref="/" badge="FIN" section="Compare" nav={nav} />
+  <slot />
+  <Footer slot="footer" name="Oriz Finance Compare" blurb="Data-driven comparison of Indian financial products, always sourced." sectionTitle="Compare" links={nav} more={[{ label: 'GitHub', href: 'https://github.com/chirag127/oriz-finance-compare' }]} credit="Not investment advice." />
+</Base>

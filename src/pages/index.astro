@@ -1,0 +1,87 @@
+---
+import CompareSidebar from '~/components/CompareSidebar.astro'
+import DataTable from '~/components/DataTable.astro'
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import banks from '~/data/banks.json'
+
+const toc = [
+  { id: 'banks', label: 'Zero-balance accounts' },
+  { id: 'private-banks', label: 'Private banks' },
+  { id: 'roadmap', label: 'Roadmap' },
+  { id: 'disclaimer', label: 'Data disclaimer' },
+]
+const roadmap = [
+  { name: 'Zero-Balance Accounts', text: '12 banks compared: interest rates, ATM charges, branches, digital banking fees.', live: true },
+  { name: 'Top Private Banks', text: 'Infrastructure overview: branches, ATMs, employees, financials.', live: true },
+  { name: 'Stock Comparison', text: 'P/E, dividend yield, 52-week range, sector-wise filtering for NSE/BSE listed stocks.', live: false },
+  { name: 'Mutual Funds', text: 'Expense ratio, 1/3/5-yr CAGR, AUM, fund manager track record across categories.', live: false },
+  { name: 'Fixed Deposits', text: 'FD rates across all major banks and NBFCs, senior citizen rates, premature withdrawal penalties.', live: false },
+  { name: 'Credit Cards', text: 'Rewards rate, annual fee, lounge access, joining benefits, all on one screen.', live: false },
+]
+---
+<BaseLayout>
+  <div class="flex w-full flex-col px-4 py-6 sm:px-6 lg:flex-row lg:gap-8">
+    <CompareSidebar toc={toc} />
+    <article class="min-w-0 flex-1">
+      <div class="space-y-2">
+        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">India Financial Product Comparison</h1>
+        <p class="lede text-lg text-muted-foreground">Side-by-side data on zero-balance bank accounts, private banks, interest rates, charges and infrastructure. Stocks and investment products come next.</p>
+      </div>
+      <section id="banks" class="mt-8 scroll-mt-4">
+        <h2 class="text-2xl font-semibold">Zero-Balance Savings Accounts</h2>
+        <p class="mb-3 mt-1 text-sm text-muted-foreground">12 banks. Select a column header to sort.</p>
+        <DataTable id="zba-table" caption="Zero-balance savings accounts compared" head={banks['zba-table'].head} rows={banks['zba-table'].rows} />
+      </section>
+      <section id="private-banks" class="mt-10 scroll-mt-4">
+        <h2 class="text-2xl font-semibold">Top Private Banks: Overview</h2>
+        <p class="mb-3 mt-1 text-sm text-muted-foreground">Key infrastructure metrics. Select a column header to sort.</p>
+        <DataTable id="private-table" caption="Top private banks overview" head={banks['private-table'].head} rows={banks['private-table'].rows} />
+      </section>
+      <section id="roadmap" class="mt-10 scroll-mt-4">
+        <h2 class="text-2xl font-semibold">Roadmap</h2>
+        <ul class="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
+          {roadmap.map((r) => (
+            <li class={`h-full rounded-lg border p-4 ${r.live ? 'bg-card' : 'bg-muted/40'}`}>
+              <p class={`text-sm ${r.live ? 'good' : 'text-muted-foreground'}`}>{r.live ? 'Live' : 'Planned'}</p>
+              <h3 class="mt-1 text-lg font-semibold">{r.name}</h3>
+              <p class="mt-1 text-sm text-muted-foreground">{r.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section id="disclaimer" class="mt-10 scroll-mt-4 rounded-lg border bg-card p-4">
+        <h2 class="text-lg font-semibold">Data disclaimer</h2>
+        <p class="mt-1 text-sm text-muted-foreground">All data comes from public bank websites, RBI publications and BSE/NSE filings. Rates and charges change often. Verify with the bank before you decide. This site is for information only and is not financial advice.</p>
+      </section>
+    </article>
+  </div>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLTableElement>('table').forEach((table) => {
+    const headers = [...table.querySelectorAll<HTMLTableCellElement>('thead th')]
+    let sortCol = -1
+    let dir = 1
+    const sort = (th: HTMLTableCellElement, col: number) => {
+      if (sortCol === col) dir *= -1
+      else { sortCol = col; dir = 1 }
+      headers.forEach((h) => h.classList.remove('sort-asc', 'sort-desc'))
+      th.classList.add(dir === 1 ? 'sort-asc' : 'sort-desc')
+      const tbody = table.querySelector('tbody') as HTMLElement
+      const rows = [...tbody.querySelectorAll('tr')]
+      rows.sort((a, b) => {
+        const ta = a.cells[col]?.textContent?.trim() ?? ''
+        const tb = b.cells[col]?.textContent?.trim() ?? ''
+        const na = Number.parseFloat(ta.replace(/[^0-9.]/g, ''))
+        const nb = Number.parseFloat(tb.replace(/[^0-9.]/g, ''))
+        if (!Number.isNaN(na) && !Number.isNaN(nb)) return (na - nb) * dir
+        return ta.localeCompare(tb) * dir
+      })
+      rows.forEach((r) => tbody.appendChild(r))
+    }
+    headers.forEach((th, col) => {
+      th.addEventListener('click', () => sort(th, col))
+      th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sort(th, col) } })
+    })
+  })
+</script>

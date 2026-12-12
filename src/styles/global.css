@@ -1,0 +1,13 @@
+@import '@chirag127/oriz-design/globals.css';
+@source '../../node_modules/@chirag127/oriz-shell/src';
+
+html { font-size: 18px; }
+body { font-family: var(--font-sans); line-height: 1.6; }
+.num { font-variant-numeric: tabular-nums; }
+.good { color: #15803d; font-weight: 500; }
+.dark .good { color: #4ade80; }
+.best { font-weight: 600; }
+thead th[data-sortable] { cursor: pointer; user-select: none; }
+thead th.sort-asc::after { content: ' \2191'; }
+thead th.sort-desc::after { content: ' \2193'; }
+article section > p, article section li, .lede { max-width: 70ch; }
